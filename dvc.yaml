@@ -1,0 +1,37 @@
+stages:
+  data_ingestion:
+    cmd: python srcc/data_ingestion.py
+    deps:
+      - srcc/data_ingestion.py
+    outs:
+      - layer_data/first_layer/merged.csv
+      - layer_data/first_layer/merged_test.csv
+
+  data_preprocess:
+    cmd: python srcc/data_preprocess.py
+    deps:
+      - srcc/data_preprocess.py
+      - layer_data/first_layer/merged.csv
+      - layer_data/first_layer/merged_test.csv
+    outs:
+      - layer_data/second_layer/x_merged_train.csv
+      - layer_data/second_layer/x_merged_test.csv
+
+
+  model_building:
+    cmd: python srcc/model_building.py
+    deps:
+      - srcc/model_building.py
+      - layer_data/second_layer/x_merged_train.csv
+    outs:
+      - rossman_model.pkl
+
+  model_eval:
+    cmd: python srcc/model_eval.py
+    deps:
+      - srcc/model_eval.py
+      - layer_data/second_layer/x_merged_test.csv
+      - rossman_model.pkl
+
+    metrics:
+      - rossman_metrics.json
